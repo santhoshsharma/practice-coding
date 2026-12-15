@@ -2,6 +2,7 @@ package com.example.cart.infra;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.apache.kafka.common.KafkaException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -24,12 +25,16 @@ public class KafkaCartEventPublisher implements CartEventPublisher {
 
     @Override
     public void publish(ShoppingCart cart) {
-        kafkaTemplate.send(topic, cart.cartId(),
-                new CartChangedEvent(cart.cartId(), cart, java.time.Instant.now()))
-                .whenComplete((result, failure) -> {
-                    if (failure != null) {
-                        log.error("Failed to publish cart change for {}", cart.cartId(), failure);
-                    }
-                });
+        try {
+            kafkaTemplate.send(topic, cart.cartId(),
+                    new CartChangedEvent(cart.cartId(), cart, java.time.Instant.now()))
+                    .whenComplete((result, failure) -> {
+                        if (failure != null) {
+                            log.error("Failed to publish cart change for {}", cart.cartId(), failure);
+                        }
+                    });
+        } catch (KafkaException failure) {
+            log.error("Failed to publish cart change for {}", cart.cartId(), failure);
+        }
     }
 }
