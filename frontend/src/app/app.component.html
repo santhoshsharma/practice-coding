@@ -1,0 +1,82 @@
+<div class="page-shell">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Cartful home"><span class="brand-mark">c.</span> cartful</a>
+    <a class="cart-link" href="#your-cart" aria-label="Jump to your cart">
+      Your bag <span class="cart-count">{{ cart.items.length }}</span>
+    </a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">THE EVERYDAY EDIT</p>
+        <h1>Good things,<br><em>in one place.</em></h1>
+        <p class="hero-description">Thoughtful objects made for slower mornings, lighter days and all the little moments in between.</p>
+        <a class="text-link" href="#shop">Explore the collection <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="sun"></div><div class="art-shelf"></div>
+        <span class="art-item art-mug">☕</span><span class="art-item art-flower">✿</span>
+        <span class="art-item art-book">▤</span><span class="art-caption">small joys<br>for every day</span>
+      </div>
+    </section>
+
+    <section class="shop-section" id="shop">
+      <div class="section-heading">
+        <div><p class="eyebrow">CURATED FOR YOU</p><h2>The little shop</h2></div>
+        <p class="section-note">Made to keep. Made to love.</p>
+      </div>
+      @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+      @if (notice) { <p class="message success" role="status">{{ notice }}</p> }
+      @if (loading) {
+        <p class="loading">Finding the good stuff…</p>
+      } @else {
+        <div class="product-grid">
+          @for (product of products; track product.id) {
+            <article class="product-card">
+              <div class="product-art" [attr.data-product]="product.id">
+                <span aria-hidden="true">{{ product.emoji }}</span>
+                @if (quantityFor(product.id) > 0) { <span class="in-bag">{{ quantityFor(product.id) }} in bag</span> }
+              </div>
+              <div class="product-details">
+                <div><h3>{{ product.name }}</h3><p>{{ product.description }}</p></div>
+                <span class="price">{{ product.price | currency:'USD' }}</span>
+              </div>
+              <button class="add-button" [disabled]="busyProduct === product.id" (click)="add(product)">
+                {{ busyProduct === product.id ? 'Adding…' : 'Add to bag' }} <span aria-hidden="true">+</span>
+              </button>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="cart-section" id="your-cart">
+      <div class="section-heading">
+        <div><p class="eyebrow">YOUR PICKS</p><h2>Your bag <span class="heading-count">({{ cart.items.length }})</span></h2></div>
+        <span class="section-note">A little goodness, coming right up.</span>
+      </div>
+      @if (cart.items.length === 0) {
+        <div class="empty-cart"><span aria-hidden="true">✳</span><p>Your bag is taking a little breather.</p><a href="#shop">Find something lovely</a></div>
+      } @else {
+        <div class="cart-list">
+          @for (item of cart.items; track item.productId) {
+            <article class="cart-row">
+              <div class="cart-item-art" aria-hidden="true">{{ productEmoji(item.productId) }}</div>
+              <div class="cart-item-name"><h3>{{ item.name }}</h3><p>{{ item.unitPrice | currency:'USD' }} each</p></div>
+              <div class="quantity-control" [attr.aria-label]="'Quantity for ' + item.name">
+                <button [disabled]="busyProduct === item.productId || item.quantity <= 1" (click)="changeQuantity(item.productId, item.quantity - 1)" aria-label="Decrease quantity">−</button>
+                <span>{{ item.quantity }}</span>
+                <button [disabled]="busyProduct === item.productId || item.quantity >= 99" (click)="changeQuantity(item.productId, item.quantity + 1)" aria-label="Increase quantity">+</button>
+              </div>
+              <strong class="line-total">{{ item.lineTotal | currency:'USD' }}</strong>
+              <button class="remove-button" [disabled]="busyProduct === item.productId" (click)="remove(item.productId)" [attr.aria-label]="'Remove ' + item.name">Remove</button>
+            </article>
+          }
+        </div>
+        <div class="cart-summary"><span>Subtotal</span><strong>{{ cart.total | currency:'USD' }}</strong><p>Shipping and taxes calculated at checkout.</p></div>
+      }
+    </section>
+  </main>
+  <footer><span class="brand"><span class="brand-mark">c.</span> cartful</span><span>A little shop for the everyday.</span><span>Made with care ✳</span></footer>
+</div>
