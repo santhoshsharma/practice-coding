@@ -1,0 +1,17 @@
+server:
+  port: ${SERVER_PORT:8080}
+spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+app:
+  dynamodb:
+    region: ${AWS_REGION:us-east-1}
+    endpoint: ${AWS_DYNAMODB_ENDPOINT:}
+    table: ${DYNAMODB_TABLE:shopping-carts}
+  kafka:
+    topic: ${KAFKA_TOPIC:cart-events}
